@@ -7,7 +7,7 @@ from datetime import datetime
 
 load_dotenv()  # Load GEMINI_API_KEY from .env
 
-web_application = Flask(__name__)
+app = Flask(__name__)
 
 # Configure Gemini AI and use the working model
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
