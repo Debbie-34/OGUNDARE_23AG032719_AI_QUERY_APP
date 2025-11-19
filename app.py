@@ -45,13 +45,13 @@ def save_query_to_db(question_text, response_text):
     connection.close()
 
 
-@web_application.route('/')
+@app.route('/')
 def home_page():
     """Serve main HTML page"""
     return render_template('index.html')
 
 
-@web_application.route('/api/ask', methods=['POST'])
+@app.route('/api/ask', methods=['POST'])
 def ask_ai_question():
     """Handle AI question from frontend"""
     try:
@@ -74,7 +74,7 @@ def ask_ai_question():
         return jsonify({'success': False, 'error': str(error)}), 500
 
 
-@web_application.route('/api/history', methods=['GET'])
+@app.route('/api/history', methods=['GET'])
 def get_query_history():
     """Get last 10 queries"""
     try:
@@ -106,4 +106,4 @@ def get_query_history():
 
 if __name__ == '__main__':
     initialize_database()
-    web_application.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)
