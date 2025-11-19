@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Query Application</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Query Application</h1>
+            <p class="subtitle">Ask anything and get instant AI-powered answers</p>
+        </header>
+
+        <main>
+            <div class="query-section">
+                <textarea 
+                    id="questionInput" 
+                    placeholder="Type your question here..."
+                    rows="4"
+                ></textarea>
+                
+                <button id="submitBtn" onclick="submitQuestion()">
+                    Ask AI
+                </button>
+                
+                <div id="loadingIndicator" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Thinking...</p>
+                </div>
+            </div>
+
+            <div id="answerSection" class="answer-section hidden">
+                <h2>AI Response:</h2>
+                <div id="answerText" class="answer-content"></div>
+            </div>
+
+            <div class="history-section">
+                <button onclick="loadHistory()" class="history-btn">
+                    📜 View Recent Queries
+                </button>
+                <div id="historyContainer" class="hidden"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Google Gemini AI</p>
+        </footer>
+    </div>
+
+    <script>
+        async function submitQuestion() {
+            const questionInput = document.getElementById('questionInput');
+            const submitButton = document.getElementById('submitBtn');
+            const loadingDiv = document.getElementById('loadingIndicator');
+            const answerSection = document.getElementById('answerSection');
+            const answerText = document.getElementById('answerText');
+            
+            const userQuestion = questionInput.value.trim();
+            
+            if (!userQuestion) {
+                alert('Please enter a question first!');
+                return;
+            }
+            
+            // Show loading state
+            submitButton.disabled = true;
+            loadingDiv.classList.remove('hidden');
+            answerSection.classList.add('hidden');
+            
+            try {
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question: userQuestion })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    answerText.textContent = data.answer;
+                    answerSection.classList.remove('hidden');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to get response. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                submitButton.disabled = false;
+                loadingDiv.classList.add('hidden');
+            }
+        }
+        
+        async function loadHistory() {
+            const historyContainer = document.getElementById('historyContainer');
+            
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+                
+                if (data.success && data.history.length > 0) {
+                    historyContainer.innerHTML = '<h3>Recent Queries:</h3>';
+                    data.history.forEach((item, index) => {
+                        historyContainer.innerHTML += `
+                            <div class="history-item">
+                                <strong>Q${index + 1}:</strong> ${item.question}
+                                <br>
+                                <strong>A:</strong> ${item.answer.substring(0, 150)}...
+                                <br>
+                                <small>${item.time}</small>
+                            </div>
+                        `;
+                    });
+                    historyContainer.classList.remove('hidden');
+                } else {
+                    historyContainer.innerHTML = '<p>No queries yet.</p>';
+                    historyContainer.classList.remove('hidden');
+                }
+            } catch (error) {
+                alert('Failed to load history.');
+                console.error('Error:', error);
+            }
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('questionInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                submitQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
